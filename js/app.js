@@ -29,7 +29,26 @@ const state = {
   buildPool: [],
   buildAnswer: [],
   dragId: null,
+  theme: "dark",
 };
+
+function currentTheme() {
+  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+}
+
+function applyTheme(theme, persist) {
+  state.theme = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  const button = document.getElementById("theme-toggle");
+  if (button) button.textContent = state.theme === "dark" ? "白昼" : "黑夜";
+  if (window.monaco && state.editor) {
+    monaco.editor.setTheme(state.theme === "dark" ? "vs-dark" : "vs");
+  }
+  if (persist !== false) {
+    try { localStorage.setItem("sqllab-theme", state.theme); } catch (error) {}
+    saveStore();
+  }
+}
 
 function loadStore() {
   try {
@@ -40,12 +59,14 @@ function loadStore() {
     state.autocomplete = raw.autocomplete !== false;
     state.mode = raw.mode === "build" ? "build" : "type";
     state.currentId = raw.current || null;
-    state.sidebarWidth = raw.sidebar || 420;
+    state.sidebarWidth = raw.sidebar || 400;
     state.panelHeight = raw.panel || 240;
+    state.theme = raw.theme === "light" || raw.theme === "dark" ? raw.theme : currentTheme();
   } catch (error) {
     state.solved = new Set();
     state.drafts = {};
     state.builds = {};
+    state.theme = currentTheme();
   }
 }
 
@@ -56,6 +77,7 @@ function saveStore() {
     builds: state.builds,
     autocomplete: state.autocomplete,
     mode: state.mode,
+    theme: state.theme,
     current: state.current && state.current.id,
     sidebar: state.sidebarWidth,
     panel: state.panelHeight,
@@ -112,6 +134,7 @@ async function boot() {
     document.getElementById("sidebar").style.width = state.sidebarWidth + "px";
     document.querySelector(".panel").style.height = state.panelHeight + "px";
     document.getElementById("ac-toggle").checked = state.autocomplete;
+    applyTheme(state.theme, false);
     fillFilters();
     bind();
     applyMode();
@@ -129,20 +152,21 @@ function mountEditor() {
       state.editor = monaco.editor.create(document.getElementById("editor"), {
         value: "",
         language: "sql",
-        theme: "vs-dark",
-        fontFamily: "IBM Plex Mono, Cascadia Code, Consolas, monospace",
+        theme: currentTheme() === "dark" ? "vs-dark" : "vs",
+        fontFamily: "Cascadia Mono, Consolas, Courier New, monospace",
         fontSize: 14,
         lineHeight: 22,
         minimap: { enabled: false },
         automaticLayout: true,
         tabSize: 2,
-        glyphMargin: true,
-        smoothScrolling: true,
-        cursorBlinking: "smooth",
-        cursorSmoothCaretAnimation: "on",
+        glyphMargin: false,
+        smoothScrolling: false,
+        cursorBlinking: "solid",
         renderLineHighlight: "line",
-        padding: { top: 10 },
+        padding: { top: 8 },
         scrollBeyondLastLine: false,
+        overviewRulerLanes: 0,
+        hideCursorInOverviewRuler: true,
         tabCompletion: "on",
         quickSuggestions: true,
         suggestOnTriggerCharacters: true,
@@ -260,6 +284,9 @@ function bind() {
   });
   document.getElementById("menu-help").addEventListener("click", () => { document.getElementById("help").hidden = false; });
   document.getElementById("close-help").addEventListener("click", () => { document.getElementById("help").hidden = true; });
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    applyTheme(currentTheme() === "dark" ? "light" : "dark");
+  });
   document.getElementById("open-picker").addEventListener("click", () => {
     document.getElementById("picker").hidden = false;
     renderList();
