@@ -1,5 +1,7 @@
 # SQL Lab · VIT2605
 
+在线地址：https://ronnietom.github.io/sql-lab-vit2605/
+
 浏览器里刷 SQL 的练习站，覆盖查询、写入、更改、删除、建表、约束、视图、索引和事务。
 
 ## 功能
