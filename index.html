@@ -8,7 +8,7 @@
   <title>SQL Lab · VIT2605</title>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
-  <link rel="stylesheet" href="css/app.css?v=7408e72">
+  <link rel="stylesheet" href="css/app.css?v=build-scroll1">
   <script>
     (function () {
       try {
@@ -107,9 +107,9 @@
         <div class="workspace-main">
           <div id="editor" class="mode-pane mode-pane-type"></div>
           <div id="builder" class="mode-pane mode-pane-build" aria-hidden="true">
-            <div class="build-hint">把下面的词块拖进答案区，或点击词块。顺序拼成完整 SQL 后点运行。</div>
+            <div class="build-hint">点选或拖拽下方词块到答案区，拼好后点运行。</div>
             <div class="answer-tray" id="answer-tray" aria-label="答案区"></div>
-            <div class="tile-pool" id="tile-pool" aria-label="词块区"></div>
+            <div class="tile-pool" id="tile-pool" aria-label="可选词块"></div>
             <div class="build-preview"><span>当前语句</span><code id="build-sql"></code></div>
           </div>
         </div>
@@ -195,8 +195,8 @@
 
   <script src="vendor/monaco/min/vs/loader.js"></script>
   <script src="vendor/sqljs/sql-wasm.js"></script>
-  <script src="js/engine.js?v=7408e72"></script>
-  <script src="js/builder.js?v=7408e72"></script>
-  <script src="js/app.js?v=7408e72"></script>
+  <script src="js/engine.js?v=build-scroll1"></script>
+  <script src="js/builder.js?v=build-scroll1"></script>
+  <script src="js/app.js?v=build-scroll1"></script>
 </body>
 </html>
