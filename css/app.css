@@ -363,32 +363,13 @@ code {
   min-width: 0;
 }
 .theme-icon {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  position: relative;
   flex: 0 0 auto;
-  background: currentColor;
-  box-shadow: inset -3px -1px 0 0 var(--surface-2);
-  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.35s ease;
+  display: none;
+  transition: transform 0.28s ease, opacity 0.2s ease;
 }
-html[data-theme="light"] .theme-icon {
-  background: #f5c542;
-  box-shadow: none;
-  transform: rotate(180deg);
-}
-html[data-theme="light"] .theme-icon::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  background:
-    radial-gradient(circle at 50% 0, currentColor 1.2px, transparent 1.4px),
-    radial-gradient(circle at 50% 100%, currentColor 1.2px, transparent 1.4px),
-    radial-gradient(circle at 0 50%, currentColor 1.2px, transparent 1.4px),
-    radial-gradient(circle at 100% 50%, currentColor 1.2px, transparent 1.4px);
-  color: #f5c542;
-  opacity: 0.9;
-}
+html[data-theme="dark"] .theme-icon-sun { display: block; }
+html[data-theme="light"] .theme-icon-moon { display: block; }
+.theme-toggle:hover .theme-icon { transform: rotate(18deg); }
 .theme-label { white-space: nowrap; }
 
 .ghost, .primary {
