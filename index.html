@@ -2,7 +2,9 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>SQL Lab · VIT2605</title>
   <link rel="stylesheet" href="css/app.css">
   <script>
@@ -39,7 +41,7 @@
       </div>
     </header>
 
-    <div class="workbench">
+    <div class="workbench" id="workbench" data-mobile-view="work">
       <section class="problem-pane" id="sidebar">
         <div class="problem-head">
           <button class="picker-btn" id="open-picker" type="button">
@@ -73,12 +75,12 @@
             <button class="primary" id="run" type="button">运行</button>
             <button class="ghost" id="reset-db" type="button">重置资料库</button>
             <button class="ghost" id="reset-code" type="button">还原</button>
-            <button class="ghost" id="next-todo" type="button">下一道未完成</button>
+            <button class="ghost desktop-only" id="next-todo" type="button">下一道未完成</button>
           </div>
           <div class="toolbar-right">
-            <label class="toggle type-only"><input id="ac-toggle" type="checkbox" checked> Tab 自动补全</label>
-            <button class="ghost build-only" id="shuffle-tiles" type="button" hidden>打乱词块</button>
-            <button class="ghost build-only" id="clear-tiles" type="button" hidden>清空拼装</button>
+            <label class="toggle type-only desktop-only"><input id="ac-toggle" type="checkbox" checked> Tab 自动补全</label>
+            <button class="ghost build-only" id="shuffle-tiles" type="button" hidden>打乱</button>
+            <button class="ghost build-only" id="clear-tiles" type="button" hidden>清空</button>
           </div>
         </div>
 
@@ -108,14 +110,20 @@
         <footer class="statusbar">
           <div id="status-text">就绪</div>
           <div class="status-right">
-            <span id="status-pos">Ln 1, Col 1</span>
+            <span id="status-pos" class="desktop-only">Ln 1, Col 1</span>
             <span id="status-mode">打字模式</span>
-            <span id="status-ac">Tab 补全: 开</span>
-            <span>SQLite</span>
+            <span id="status-ac" class="desktop-only">Tab 补全: 开</span>
+            <span class="desktop-only">SQLite</span>
           </div>
         </footer>
       </main>
     </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="手机导航">
+      <button type="button" class="mobile-nav-btn active" data-view="problem">题目</button>
+      <button type="button" class="mobile-nav-btn" data-view="work">作答</button>
+      <button type="button" class="mobile-nav-btn" data-view="output">结果</button>
+    </nav>
   </div>
 
   <div class="drawer" id="picker" hidden>
@@ -152,6 +160,7 @@
         <li><strong>拼装模式</strong>：多邻国式拖拽/点击词块，拼出完整语句后再运行。</li>
       </ul>
       <p>做完后按 <code>Alt+N</code> 进入下一题。点左上角题号可打开题库筛选。</p>
+      <p>手机端底部可切换「题目 / 作答 / 结果」；平板和电脑仍是左右分栏。</p>
       <h3>和 VIT2605 讲义的对应</h3>
       <ul>
         <li>查询、筛选、排序、汇总、分组、连接、子查询：5.3.1</li>

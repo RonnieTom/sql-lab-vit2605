@@ -30,6 +30,7 @@ const state = {
   buildAnswer: [],
   dragId: null,
   theme: "dark",
+  mobileView: "work",
 };
 
 function currentTheme() {
@@ -131,13 +132,12 @@ async function boot() {
     await mountEditor();
     document.getElementById("boot").hidden = true;
     document.getElementById("app").hidden = false;
-    document.getElementById("sidebar").style.width = state.sidebarWidth + "px";
-    document.querySelector(".panel").style.height = state.panelHeight + "px";
     document.getElementById("ac-toggle").checked = state.autocomplete;
     applyTheme(state.theme, false);
     fillFilters();
     bind();
     applyMode();
+    applyResponsiveLayout();
     const initial = state.questions.find((q) => q.id === state.currentId) || state.questions[0];
     selectQuestion(initial.id);
   } catch (error) {
@@ -315,15 +315,57 @@ function bind() {
   document.querySelectorAll(".panel-tabs button").forEach((button) => {
     button.addEventListener("click", () => showPanel(button.dataset.panel));
   });
+  document.querySelectorAll(".mobile-nav-btn").forEach((button) => {
+    button.addEventListener("click", () => setMobileView(button.dataset.view));
+  });
   installSash("sash", false, (width) => {
-    state.sidebarWidth = Math.min(620, Math.max(300, width));
+    if (isMobileLayout()) return;
+    state.sidebarWidth = Math.min(620, Math.max(280, width));
     document.getElementById("sidebar").style.width = state.sidebarWidth + "px";
   });
   installSash("hsash", true, (height) => {
+    if (isMobileLayout()) return;
     state.panelHeight = Math.min(520, Math.max(120, height));
     document.querySelector(".panel").style.height = state.panelHeight + "px";
   });
+  window.addEventListener("resize", () => {
+    applyResponsiveLayout();
+    if (state.editor) state.editor.layout();
+  });
   bindBuilderDnD();
+}
+
+function isMobileLayout() {
+  return window.matchMedia("(max-width: 820px)").matches;
+}
+
+function setMobileView(view) {
+  if (!["problem", "work", "output"].includes(view)) return;
+  state.mobileView = view;
+  const workbench = document.getElementById("workbench");
+  if (workbench) workbench.setAttribute("data-mobile-view", view);
+  document.querySelectorAll(".mobile-nav-btn").forEach((button) => {
+    button.classList.toggle("active", button.dataset.view === view);
+  });
+  if (view === "work" && state.editor) {
+    requestAnimationFrame(() => state.editor.layout());
+  }
+}
+
+function applyResponsiveLayout() {
+  const sidebar = document.getElementById("sidebar");
+  const panel = document.querySelector(".panel");
+  if (!sidebar || !panel) return;
+  if (isMobileLayout()) {
+    sidebar.style.width = "";
+    panel.style.height = "";
+    setMobileView(state.mobileView || "work");
+  } else {
+    sidebar.style.width = state.sidebarWidth + "px";
+    panel.style.height = state.panelHeight + "px";
+    document.getElementById("workbench").removeAttribute("data-mobile-view");
+  }
+  if (state.editor) requestAnimationFrame(() => state.editor.layout());
 }
 
 function installSash(id, vertical, write) {
@@ -444,6 +486,7 @@ function selectQuestion(id) {
   document.getElementById("panel-problems").innerHTML = '<div class="empty">还没有问题。</div>';
   document.getElementById("problem-count").textContent = "";
   document.getElementById("status-text").textContent = question.id + " 已就绪";
+  if (isMobileLayout()) setMobileView("problem");
   saveStore();
 }
 
@@ -736,6 +779,7 @@ function paintOutcome() {
     });
   });
   showPanel(outcome.kind === "error" ? "problems" : state.current.mode === "state" && outcome.ok ? "tables" : "result");
+  if (isMobileLayout()) setMobileView("output");
 }
 
 function gridHtml(result) {
