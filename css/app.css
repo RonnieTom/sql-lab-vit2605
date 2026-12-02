@@ -61,12 +61,34 @@ html[data-theme="light"] {
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
+html { view-transition-name: root; }
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--ui);
   font-size: 13px;
   overflow: hidden;
+}
+
+/* Telegram-style circular theme wipe */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-circle-reveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes theme-circle-reveal {
+  from { clip-path: circle(0px at var(--theme-x, 50%) var(--theme-y, 50%)); }
+  to { clip-path: circle(var(--theme-r, 100vmax) at var(--theme-x, 50%) var(--theme-y, 50%)); }
+}
+@supports not (view-transition-name: root) {
+  html { transition: background-color 0.25s ease, color 0.25s ease; }
 }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -283,6 +305,41 @@ code {
   gap: var(--gap);
   margin-top: 16px;
 }
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.theme-icon {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  position: relative;
+  flex: 0 0 auto;
+  background: currentColor;
+  box-shadow: inset -3px -1px 0 0 var(--surface-2);
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.35s ease;
+}
+html[data-theme="light"] .theme-icon {
+  background: #f5c542;
+  box-shadow: none;
+  transform: rotate(180deg);
+}
+html[data-theme="light"] .theme-icon::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  background:
+    radial-gradient(circle at 50% 0, currentColor 1.2px, transparent 1.4px),
+    radial-gradient(circle at 50% 100%, currentColor 1.2px, transparent 1.4px),
+    radial-gradient(circle at 0 50%, currentColor 1.2px, transparent 1.4px),
+    radial-gradient(circle at 100% 50%, currentColor 1.2px, transparent 1.4px);
+  color: #f5c542;
+  opacity: 0.9;
+}
+.theme-label { white-space: nowrap; }
 
 .ghost, .primary {
   height: var(--control-h);
@@ -939,6 +996,10 @@ table.data tr:hover td { background: var(--surface-2); }
   .tab-panel,
   .picker-btn .chev {
     transition: none !important;
+    animation: none !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
     animation: none !important;
   }
 }

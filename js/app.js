@@ -80,13 +80,46 @@ function applyTheme(theme, persist) {
   state.theme = theme === "light" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", state.theme);
   const button = document.getElementById("theme-toggle");
-  if (button) button.textContent = state.theme === "dark" ? "白昼" : "黑夜";
+  const label = button && button.querySelector(".theme-label");
+  if (label) label.textContent = state.theme === "dark" ? "白昼" : "黑夜";
+  else if (button) button.textContent = state.theme === "dark" ? "白昼" : "黑夜";
   if (window.monaco && state.editor) {
     monaco.editor.setTheme(state.theme === "dark" ? "vs-dark" : "vs");
   }
   if (persist !== false) {
     try { localStorage.setItem("sqllab-theme", state.theme); } catch (error) {}
     saveStore();
+  }
+}
+
+function setThemeRevealOrigin(el) {
+  const root = document.documentElement;
+  const rect = el.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const radius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+  root.style.setProperty("--theme-x", x.toFixed(1) + "px");
+  root.style.setProperty("--theme-y", y.toFixed(1) + "px");
+  root.style.setProperty("--theme-r", Math.ceil(radius) + "px");
+}
+
+function toggleThemeAnimated() {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  const button = document.getElementById("theme-toggle");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!button || reduce || typeof document.startViewTransition !== "function") {
+    applyTheme(next);
+    return;
+  }
+  setThemeRevealOrigin(button);
+  const transition = document.startViewTransition(() => {
+    applyTheme(next);
+  });
+  if (transition && transition.finished) {
+    transition.finished.catch(() => {});
   }
 }
 
@@ -344,7 +377,7 @@ function bind() {
     if (event.target.id === "help") closeOverlay("help");
   });
   document.getElementById("theme-toggle").addEventListener("click", () => {
-    applyTheme(currentTheme() === "dark" ? "light" : "dark");
+    toggleThemeAnimated();
   });
   document.getElementById("open-picker").setAttribute("aria-expanded", "false");
   document.getElementById("open-picker").addEventListener("click", () => {
