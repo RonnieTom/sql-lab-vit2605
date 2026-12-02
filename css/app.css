@@ -109,7 +109,6 @@ code {
   align-items: center;
   padding: 0 12px;
   background: var(--surface);
-  border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .logo { font-weight: 650; font-size: 15px; color: var(--strong); }
@@ -158,7 +157,6 @@ code {
   width: 400px;
   min-width: 300px;
   background: var(--surface);
-  border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -169,7 +167,7 @@ code {
   align-items: center;
   gap: var(--gap);
   padding: 0 12px;
-  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
 }
 .picker-btn {
   flex: 1;
@@ -209,7 +207,7 @@ code {
   height: 36px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
 }
 .ptab {
   height: 36px;
@@ -311,18 +309,19 @@ code {
 .schema-block td, .schema-block th {
   text-align: left;
   padding: 7px 8px;
-  border-bottom: 1px solid var(--line);
+  background: var(--surface);
   font-family: var(--mono);
   font-size: 12px;
 }
+.schema-block tr:nth-child(even) td { background: var(--surface-2); }
 .empty { color: var(--muted); padding: 12px 0; }
 
 .sash {
   width: 4px;
   cursor: col-resize;
-  background: var(--line);
+  background: var(--surface-2);
 }
-.sash:hover, .hsash:hover { background: var(--muted); }
+.sash:hover, .hsash:hover { background: var(--surface-3); }
 
 .workspace {
   flex: 1;
@@ -340,7 +339,6 @@ code {
   gap: var(--gap);
   padding: 0 12px;
   background: var(--surface);
-  border-bottom: 1px solid var(--line);
 }
 .toolbar-left, .toolbar-right {
   display: flex;
@@ -430,7 +428,7 @@ code {
 .hsash {
   height: 4px;
   cursor: row-resize;
-  background: var(--line);
+  background: var(--surface-2);
 }
 .panel {
   height: 240px;
@@ -438,13 +436,12 @@ code {
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  border-top: 1px solid var(--line);
 }
 .panel-tabs {
   height: 36px;
   display: flex;
   align-items: stretch;
-  border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
 .panel-tabs button {
   height: 36px;
@@ -497,10 +494,10 @@ table.data {
   font-size: 12px;
 }
 table.data th, table.data td {
-  border-bottom: 1px solid var(--line);
   padding: 6px 10px;
   white-space: nowrap;
 }
+table.data tr:nth-child(even) td { background: var(--surface-2); }
 table.data th {
   position: sticky;
   top: 0;
@@ -547,8 +544,7 @@ table.data tr:hover td { background: var(--surface-2); }
 
 .statusbar {
   height: 24px;
-  background: var(--surface);
-  border-top: 1px solid var(--line);
+  background: var(--surface-2);
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -580,7 +576,7 @@ table.data tr:hover td { background: var(--surface-2); }
   justify-content: space-between;
   align-items: center;
   padding: 0 12px;
-  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
 }
 .filters {
   display: grid;
@@ -602,7 +598,6 @@ table.data tr:hover td { background: var(--surface-2); }
 .q-list {
   flex: 1;
   overflow: auto;
-  border-top: 1px solid var(--line);
   background: var(--bg);
 }
 .group-h {
