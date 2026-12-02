@@ -508,9 +508,25 @@ function setMode(mode) {
 }
 
 function applyMode() {
+  const workbench = document.getElementById("workbench");
+  const modeSwitch = document.querySelector(".mode-switch");
+  if (workbench) workbench.dataset.mode = state.mode;
+  if (modeSwitch) modeSwitch.dataset.mode = state.mode;
+
   document.querySelectorAll(".mode-btn").forEach((button) => {
     button.classList.toggle("active", button.dataset.mode === state.mode);
   });
+
+  const editor = document.getElementById("editor");
+  const builder = document.getElementById("builder");
+  if (editor) {
+    editor.setAttribute("aria-hidden", state.mode === "type" ? "false" : "true");
+  }
+  if (builder) {
+    builder.hidden = false;
+    builder.setAttribute("aria-hidden", state.mode === "build" ? "false" : "true");
+  }
+
   document.querySelectorAll(".type-only").forEach((el) => {
     el.hidden = state.mode !== "type";
   });
@@ -522,6 +538,7 @@ function applyMode() {
   document.getElementById("status-ac").hidden = state.mode !== "type";
   if (state.mode === "type" && state.editor) {
     requestAnimationFrame(() => state.editor.layout());
+    setTimeout(() => state.editor && state.editor.layout(), 340);
   }
 }
 

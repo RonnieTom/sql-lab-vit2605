@@ -30,7 +30,8 @@
         <span class="logo">SQL Lab</span>
         <span class="brand-sub">VIT2605</span>
       </div>
-      <div class="mode-switch" role="tablist" aria-label="练习模式">
+      <div class="mode-switch" role="tablist" aria-label="练习模式" data-mode="type">
+        <span class="mode-pill" aria-hidden="true"></span>
         <button type="button" class="mode-btn active" data-mode="type" id="mode-type">打字模式</button>
         <button type="button" class="mode-btn" data-mode="build" id="mode-build">拼装模式</button>
       </div>
@@ -44,7 +45,7 @@
       </div>
     </header>
 
-    <div class="workbench" id="workbench" data-mobile-view="work">
+    <div class="workbench" id="workbench" data-mode="type" data-mobile-view="work">
       <section class="problem-pane" id="sidebar">
         <div class="problem-head">
           <button class="picker-btn" id="open-picker" type="button">
@@ -88,8 +89,8 @@
         </div>
 
         <div class="workspace-main">
-          <div id="editor" class="type-only"></div>
-          <div id="builder" class="build-only" hidden>
+          <div id="editor" class="mode-pane mode-pane-type"></div>
+          <div id="builder" class="mode-pane mode-pane-build" aria-hidden="true">
             <div class="build-hint">把下面的词块拖进答案区，或点击词块。顺序拼成完整 SQL 后点运行。</div>
             <div class="answer-tray" id="answer-tray" aria-label="答案区"></div>
             <div class="tile-pool" id="tile-pool" aria-label="词块区"></div>

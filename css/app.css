@@ -92,6 +92,34 @@ body {
 }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+
+/* Soft scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 code {
   font-family: var(--mono);
   font-size: 12px;
@@ -144,21 +172,43 @@ code {
 .brand-sub { color: var(--muted); font-size: 12px; }
 
 .mode-switch {
+  position: relative;
   justify-self: center;
   display: grid;
   grid-template-columns: 96px 96px;
   height: var(--control-h);
   background: var(--surface-2);
+  padding: 2px;
+  gap: 0;
+  overflow: hidden;
+}
+.mode-pill {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  background: var(--accent);
+  border-radius: var(--radius);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+.mode-switch[data-mode="build"] .mode-pill {
+  transform: translateX(100%);
 }
 .mode-btn {
-  height: var(--control-h);
+  position: relative;
+  z-index: 1;
+  height: 100%;
   border: 0;
   background: transparent;
   color: var(--muted);
   padding: 0;
+  transition: color 0.2s ease;
 }
 .mode-btn.active {
-  background: var(--accent);
+  background: transparent;
   color: var(--accent-text);
 }
 
@@ -433,9 +483,25 @@ html[data-theme="light"] .theme-icon::after {
   height: var(--control-h);
   white-space: nowrap;
 }
-.workspace-main { flex: 1; min-height: 80px; position: relative; background: var(--bg); }
-#editor { height: 100%; }
-
+.workspace-main {
+  flex: 1;
+  min-height: 80px;
+  position: relative;
+  background: var(--bg);
+  overflow: hidden;
+}
+.mode-pane {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 0.28s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.32s;
+  will-change: opacity, transform;
+}
+#editor {
+  height: 100%;
+}
 #builder {
   height: 100%;
   overflow: auto;
@@ -443,6 +509,42 @@ html[data-theme="light"] .theme-icon::after {
   display: grid;
   grid-template-rows: auto 120px auto auto;
   gap: 12px;
+}
+.workbench[data-mode="type"] .mode-pane-type {
+  opacity: 1;
+  transform: translateX(0);
+  visibility: visible;
+  transition-delay: 0s;
+  z-index: 1;
+  pointer-events: auto;
+}
+.workbench[data-mode="type"] .mode-pane-build {
+  opacity: 0;
+  transform: translateX(28px);
+  visibility: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+.workbench[data-mode="build"] .mode-pane-build {
+  opacity: 1;
+  transform: translateX(0);
+  visibility: visible;
+  transition-delay: 0s;
+  z-index: 1;
+  pointer-events: auto;
+}
+.workbench[data-mode="build"] .mode-pane-type {
+  opacity: 0;
+  transform: translateX(-28px);
+  visibility: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+.toolbar-right .type-only,
+.toolbar-right .build-only,
+.toolbar-left .type-only,
+.toolbar-left .build-only {
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 .build-hint { color: var(--muted); min-height: 20px; }
 .answer-tray {
@@ -704,10 +806,13 @@ table.data tr:hover td { background: var(--surface-2); }
   scrollbar-width: thin;
 }
 .cat-scroll::-webkit-scrollbar {
-  height: 4px;
+  height: 6px;
 }
 .cat-scroll::-webkit-scrollbar-thumb {
   background: var(--line);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
 }
 .cat-chip {
   flex: 0 0 auto;
@@ -994,7 +1099,10 @@ table.data tr:hover td { background: var(--surface-2); }
   .dialog,
   .chev,
   .tab-panel,
-  .picker-btn .chev {
+  .picker-btn .chev,
+  .mode-pill,
+  .mode-pane,
+  .mode-btn {
     transition: none !important;
     animation: none !important;
   }
