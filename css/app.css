@@ -756,9 +756,15 @@ table.data tr:hover td { background: var(--surface-2); }
   .problem-pane,
   .workspace {
     width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
-    flex: 1;
+    flex: 1 1 auto !important;
     min-height: 0;
+  }
+  .workbench[data-mobile-view="problem"] .problem-pane,
+  .workbench[data-mobile-view="work"] .workspace,
+  .workbench[data-mobile-view="output"] .workspace {
+    display: flex !important;
   }
 
   /* Default mobile view: work */

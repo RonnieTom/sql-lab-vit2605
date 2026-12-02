@@ -355,15 +355,22 @@ function setMobileView(view) {
 function applyResponsiveLayout() {
   const sidebar = document.getElementById("sidebar");
   const panel = document.querySelector(".panel");
-  if (!sidebar || !panel) return;
+  const workbench = document.getElementById("workbench");
+  if (!sidebar || !panel || !workbench) return;
   if (isMobileLayout()) {
-    sidebar.style.width = "";
-    panel.style.height = "";
+    sidebar.style.width = "100%";
+    sidebar.style.minWidth = "0";
+    panel.style.height = "auto";
+    panel.style.flex = "1";
+    workbench.style.flexDirection = "column";
     setMobileView(state.mobileView || "work");
   } else {
     sidebar.style.width = state.sidebarWidth + "px";
+    sidebar.style.minWidth = "";
     panel.style.height = state.panelHeight + "px";
-    document.getElementById("workbench").removeAttribute("data-mobile-view");
+    panel.style.flex = "";
+    workbench.style.flexDirection = "";
+    workbench.removeAttribute("data-mobile-view");
   }
   if (state.editor) requestAnimationFrame(() => state.editor.layout());
 }
