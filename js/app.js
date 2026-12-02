@@ -31,7 +31,46 @@ const state = {
   dragId: null,
   theme: "dark",
   mobileView: "work",
+  filterCategory: "all",
+  overlayTimer: null,
 };
+
+function openOverlay(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (state.overlayTimer) {
+    clearTimeout(state.overlayTimer);
+    state.overlayTimer = null;
+  }
+  el.hidden = false;
+  el.classList.add("is-animating");
+  el.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => el.classList.add("is-open"));
+  });
+  if (id === "picker") {
+    const btn = document.getElementById("open-picker");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+  }
+}
+
+function closeOverlay(id) {
+  const el = document.getElementById(id);
+  if (!el || el.hidden) return;
+  el.classList.remove("is-open");
+  el.setAttribute("aria-hidden", "true");
+  if (id === "picker") {
+    const btn = document.getElementById("open-picker");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  const finish = () => {
+    el.hidden = true;
+    el.classList.remove("is-animating");
+    state.overlayTimer = null;
+  };
+  if (state.overlayTimer) clearTimeout(state.overlayTimer);
+  state.overlayTimer = setTimeout(finish, 280);
+}
 
 function currentTheme() {
   return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -238,17 +277,34 @@ function applyAutocomplete() {
 }
 
 function fillFilters() {
-  const select = document.getElementById("filter-category");
+  const host = document.getElementById("filter-category");
   const labels = new Map(state.questions.map((q) => [q.category, q.categoryLabel]));
-  select.innerHTML = '<option value="all">全部分类</option>' + CATEGORY_ORDER.filter((key) => labels.has(key)).map((key) => {
-    const count = state.questions.filter((q) => q.category === key).length;
-    return `<option value="${key}">${esc(labels.get(key))} (${count})</option>`;
-  }).join("");
+  const chips = [["all", "全部"]].concat(
+    CATEGORY_ORDER.filter((key) => labels.has(key)).map((key) => {
+      const count = state.questions.filter((q) => q.category === key).length;
+      return [key, labels.get(key) + " " + count];
+    })
+  );
+  host.innerHTML = chips.map(([value, label]) => `
+    <button type="button" class="cat-chip ${state.filterCategory === value ? "active" : ""}" data-value="${value}" role="option" aria-selected="${state.filterCategory === value}">
+      ${esc(label)}
+    </button>`).join("");
+  host.querySelectorAll(".cat-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      state.filterCategory = chip.dataset.value;
+      host.querySelectorAll(".cat-chip").forEach((item) => {
+        const on = item.dataset.value === state.filterCategory;
+        item.classList.toggle("active", on);
+        item.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      renderList();
+      chip.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    });
+  });
 }
 
 function bind() {
   document.getElementById("search").addEventListener("input", renderList);
-  document.getElementById("filter-category").addEventListener("change", renderList);
   document.getElementById("filter-status").addEventListener("change", renderList);
   document.getElementById("filter-level").addEventListener("change", renderList);
   document.getElementById("run").addEventListener("click", runCode);
@@ -282,21 +338,28 @@ function bind() {
     applyAutocomplete();
     saveStore();
   });
-  document.getElementById("menu-help").addEventListener("click", () => { document.getElementById("help").hidden = false; });
-  document.getElementById("close-help").addEventListener("click", () => { document.getElementById("help").hidden = true; });
+  document.getElementById("menu-help").addEventListener("click", () => openOverlay("help"));
+  document.getElementById("close-help").addEventListener("click", () => closeOverlay("help"));
+  document.getElementById("help").addEventListener("click", (event) => {
+    if (event.target.id === "help") closeOverlay("help");
+  });
   document.getElementById("theme-toggle").addEventListener("click", () => {
     applyTheme(currentTheme() === "dark" ? "light" : "dark");
   });
+  document.getElementById("open-picker").setAttribute("aria-expanded", "false");
   document.getElementById("open-picker").addEventListener("click", () => {
-    document.getElementById("picker").hidden = false;
+    openOverlay("picker");
     renderList();
-    document.getElementById("search").focus();
+    setTimeout(() => document.getElementById("search").focus(), 40);
   });
-  document.getElementById("close-picker").addEventListener("click", () => {
-    document.getElementById("picker").hidden = true;
-  });
+  document.getElementById("close-picker").addEventListener("click", () => closeOverlay("picker"));
   document.getElementById("picker").addEventListener("click", (event) => {
-    if (event.target.id === "picker") document.getElementById("picker").hidden = true;
+    if (event.target.id === "picker") closeOverlay("picker");
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!document.getElementById("help").hidden) closeOverlay("help");
+    else if (!document.getElementById("picker").hidden) closeOverlay("picker");
   });
   document.getElementById("prev").addEventListener("click", () => move(-1));
   document.getElementById("next").addEventListener("click", () => move(1));
@@ -431,7 +494,7 @@ function applyMode() {
 
 function matches(question) {
   const q = document.getElementById("search").value.trim().toLowerCase();
-  const category = document.getElementById("filter-category").value;
+  const category = state.filterCategory || "all";
   const status = document.getElementById("filter-status").value;
   const level = document.getElementById("filter-level").value;
   if (category !== "all" && question.category !== category) return false;
@@ -463,7 +526,7 @@ function renderList() {
   host.querySelectorAll(".q-item").forEach((button) => {
     button.addEventListener("click", () => {
       selectQuestion(button.dataset.id);
-      document.getElementById("picker").hidden = true;
+      closeOverlay("picker");
     });
   });
   document.getElementById("progress-label").textContent = state.solved.size + " / " + state.questions.length + " 已完成";

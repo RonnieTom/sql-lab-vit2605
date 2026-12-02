@@ -79,7 +79,12 @@ code {
   border-radius: 2px;
 }
 
-#boot[hidden], #app[hidden], .modal[hidden], .drawer[hidden], [hidden] { display: none !important; }
+#boot[hidden], #app[hidden], [hidden] { display: none !important; }
+.drawer[hidden], .modal[hidden] { display: none !important; }
+.drawer.is-animating,
+.modal.is-animating {
+  display: grid !important;
+}
 
 #boot {
   height: 100%;
@@ -188,7 +193,14 @@ code {
   white-space: nowrap;
   font-weight: 600;
 }
-.chev { color: var(--muted); }
+.chev {
+  color: var(--muted);
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.picker-btn[aria-expanded="true"] .chev {
+  transform: rotate(180deg);
+}
 .nav-mini { display: flex; gap: 4px; }
 .icon-btn {
   width: var(--control-h);
@@ -227,6 +239,13 @@ code {
   overflow: auto;
   padding: 16px;
   background: var(--bg);
+}
+.tab-panel {
+  animation: fade-in 0.18s ease;
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .meta {
   display: flex;
@@ -557,10 +576,14 @@ table.data tr:hover td { background: var(--surface-2); }
 .drawer {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0);
   z-index: 40;
   display: grid;
   justify-content: start;
+  transition: background 0.22s ease;
+}
+.drawer.is-open {
+  background: rgba(0, 0, 0, 0.35);
 }
 .drawer-panel {
   width: 420px;
@@ -569,6 +592,12 @@ table.data tr:hover td { background: var(--surface-2); }
   background: var(--surface);
   display: flex;
   flex-direction: column;
+  transform: translateX(-104%);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.drawer.is-open .drawer-panel {
+  transform: translateX(0);
 }
 .drawer-head {
   height: 48px;
@@ -577,12 +606,14 @@ table.data tr:hover td { background: var(--surface-2); }
   align-items: center;
   padding: 0 12px;
   background: var(--surface-2);
+  flex-shrink: 0;
 }
 .filters {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   padding: 12px;
+  flex-shrink: 0;
 }
 .filters input, .filters select, .search {
   background: var(--bg);
@@ -595,9 +626,48 @@ table.data tr:hover td { background: var(--surface-2); }
 .search { grid-column: 1 / -1; }
 .filters input:focus, .filters select:focus { outline: 1px solid var(--line); }
 
+.cat-scroll {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  touch-action: pan-x;
+  padding: 2px 2px 6px;
+  margin: 0 -2px;
+  scrollbar-width: thin;
+}
+.cat-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+.cat-scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+}
+.cat-chip {
+  flex: 0 0 auto;
+  height: var(--control-h);
+  padding: 0 12px;
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+  white-space: nowrap;
+  scroll-snap-align: start;
+  border-radius: var(--radius);
+}
+.cat-chip.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
 .q-list {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   background: var(--bg);
 }
 .group-h {
@@ -653,10 +723,14 @@ table.data tr:hover td { background: var(--surface-2); }
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0);
   display: grid;
   place-items: center;
   z-index: 50;
+  transition: background 0.2s ease;
+}
+.modal.is-open {
+  background: rgba(0, 0, 0, 0.4);
 }
 .dialog {
   width: 560px;
@@ -665,6 +739,13 @@ table.data tr:hover td { background: var(--surface-2); }
   overflow: auto;
   background: var(--surface);
   padding: 20px;
+  transform: translateY(12px) scale(0.96);
+  opacity: 0;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.modal.is-open .dialog {
+  transform: translateY(0) scale(1);
+  opacity: 1;
 }
 .dialog h2 { margin: 0 0 8px; color: var(--strong); }
 .dialog h3 { margin: 16px 0 6px; font-size: 14px; color: var(--strong); }
@@ -841,4 +922,17 @@ table.data tr:hover td { background: var(--surface-2); }
   .brand-sub { display: none; }
   .problem-title { font-size: 18px; }
   .panel-tabs button { min-width: 0; flex: 1; padding: 0 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer-panel,
+  .modal,
+  .dialog,
+  .chev,
+  .tab-panel,
+  .picker-btn .chev {
+    transition: none !important;
+    animation: none !important;
+  }
 }
