@@ -81,7 +81,9 @@ code {
 
 #boot[hidden], #app[hidden], [hidden] { display: none !important; }
 .drawer[hidden], .modal[hidden] { display: none !important; }
-.drawer.is-animating,
+.drawer.is-animating {
+  display: flex !important;
+}
 .modal.is-animating {
   display: grid !important;
 }
@@ -578,8 +580,9 @@ table.data tr:hover td { background: var(--surface-2); }
   inset: 0;
   background: rgba(0, 0, 0, 0);
   z-index: 40;
-  display: grid;
-  justify-content: start;
+  display: flex;
+  justify-content: flex-start;
+  align-items: stretch;
   transition: background 0.22s ease;
 }
 .drawer.is-open {
@@ -589,9 +592,12 @@ table.data tr:hover td { background: var(--surface-2); }
   width: 420px;
   max-width: 100%;
   height: 100%;
+  max-height: 100%;
   background: var(--surface);
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
   transform: translateX(-104%);
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
