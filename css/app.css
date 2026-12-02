@@ -905,16 +905,18 @@ table.data tr:hover td { background: var(--surface-2); }
 /* Tablet */
 @media (max-width: 1100px) {
   .topbar {
+    display: grid;
     grid-template-columns: 1fr auto;
     grid-template-rows: auto auto;
     height: auto;
     gap: 8px;
     padding: 8px 12px;
   }
-  .brand { grid-column: 1; }
-  .top-actions { grid-column: 2; justify-self: end; }
+  .brand { grid-column: 1; grid-row: 1; }
+  .top-actions { grid-column: 2; grid-row: 1; justify-self: end; }
   .mode-switch {
     grid-column: 1 / -1;
+    grid-row: 2;
     justify-self: stretch;
     width: 100%;
     max-width: 360px;
@@ -962,20 +964,48 @@ table.data tr:hover td { background: var(--surface-2); }
   }
 
   .topbar {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
     padding: 8px 10px;
     gap: 8px;
   }
-  .brand, .mode-switch, .top-actions { justify-self: stretch; }
+  .brand,
+  .mode-switch,
   .top-actions {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-column: auto;
+    justify-self: stretch;
+    width: 100%;
+    max-width: none;
+  }
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
   }
-  .progress-chip { min-width: 0; width: 100%; }
+  .progress-chip {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
   .mode-switch {
-    max-width: none;
+    height: 40px;
+    grid-template-columns: 1fr 1fr;
     width: 100%;
+    max-width: none;
+  }
+  .mode-btn {
+    min-height: 0 !important;
+    height: 100% !important;
+    font-size: 13px;
+  }
+  .theme-toggle .theme-label { display: none; }
+  .theme-toggle {
+    min-width: var(--control-h);
+    width: 40px;
+    padding: 0;
+    justify-content: center;
   }
 
   .workbench {
@@ -1012,12 +1042,21 @@ table.data tr:hover td { background: var(--surface-2); }
   }
 
   .problem-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
     height: auto;
     min-height: 48px;
     padding: 8px 10px;
-    flex-wrap: wrap;
+    gap: 8px;
   }
-  .picker-btn { width: 100%; }
+  .problem-head .picker-btn {
+    width: auto;
+    min-width: 0;
+  }
+  .problem-head .nav-mini {
+    flex-shrink: 0;
+  }
   .workspace-toolbar {
     gap: 8px;
   }
@@ -1026,9 +1065,25 @@ table.data tr:hover td { background: var(--surface-2); }
     justify-content: flex-start;
     flex-wrap: wrap;
   }
-  .ghost, .primary, .icon-btn, .picker-btn, .mode-btn {
+  .ghost, .primary, .icon-btn, .picker-btn {
     min-height: 40px;
     height: 40px;
+  }
+  .mode-switch .mode-btn {
+    min-height: 0;
+    height: 100%;
+  }
+  .workspace {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .workspace-main {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  #builder {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .tile {
     min-height: 40px;
