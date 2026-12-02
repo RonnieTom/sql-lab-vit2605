@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL Lab · VIT2605</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="boot">
+    <div class="boot-card">
+      <h1>SQL Lab</h1>
+      <p id="boot-text">正在加载编辑器和题库…</p>
+    </div>
+  </div>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">SQL Lab</span>
+        <span class="brand-sub">VIT2605</span>
+      </div>
+      <div class="mode-switch" role="tablist" aria-label="练习模式">
+        <button type="button" class="mode-btn active" data-mode="type" id="mode-type">打字模式</button>
+        <button type="button" class="mode-btn" data-mode="build" id="mode-build">拼装模式</button>
+      </div>
+      <div class="top-actions">
+        <span class="progress-chip" id="progress-label">0 / 0</span>
+        <button class="ghost" id="menu-help" type="button">帮助</button>
+      </div>
+    </header>
+
+    <div class="workbench">
+      <section class="problem-pane" id="sidebar">
+        <div class="problem-head">
+          <button class="picker-btn" id="open-picker" type="button">
+            <span id="picker-label">SEL-001 · 列出全部员工</span>
+            <span class="chev">▾</span>
+          </button>
+          <div class="nav-mini">
+            <button class="icon-btn" id="prev" type="button" title="上一题">‹</button>
+            <button class="icon-btn" id="next" type="button" title="下一题 Alt+N">›</button>
+          </div>
+        </div>
+
+        <div class="problem-tabs" role="tablist">
+          <button type="button" class="ptab active" data-tab="desc">题目</button>
+          <button type="button" class="ptab" data-tab="schema">表结构</button>
+          <button type="button" class="ptab" data-tab="hints">提示</button>
+        </div>
+
+        <div class="problem-body">
+          <article class="tab-panel" id="tab-desc"></article>
+          <article class="tab-panel" id="tab-schema" hidden></article>
+          <article class="tab-panel" id="tab-hints" hidden></article>
+        </div>
+      </section>
+
+      <div class="sash" id="sash"></div>
+
+      <main class="workspace">
+        <div class="workspace-toolbar">
+          <div class="toolbar-left">
+            <button class="primary" id="run" type="button">运行</button>
+            <button class="ghost" id="reset-db" type="button">重置资料库</button>
+            <button class="ghost" id="reset-code" type="button">还原</button>
+            <button class="ghost" id="next-todo" type="button">下一道未完成</button>
+          </div>
+          <div class="toolbar-right">
+            <label class="toggle type-only"><input id="ac-toggle" type="checkbox" checked> Tab 自动补全</label>
+            <button class="ghost build-only" id="shuffle-tiles" type="button" hidden>打乱词块</button>
+            <button class="ghost build-only" id="clear-tiles" type="button" hidden>清空拼装</button>
+          </div>
+        </div>
+
+        <div class="workspace-main">
+          <div id="editor" class="type-only"></div>
+          <div id="builder" class="build-only" hidden>
+            <div class="build-hint">把下面的词块拖进答案区，或点击词块。顺序拼成完整 SQL 后点运行。</div>
+            <div class="answer-tray" id="answer-tray" aria-label="答案区"></div>
+            <div class="tile-pool" id="tile-pool" aria-label="词块区"></div>
+            <div class="build-preview"><span>当前语句</span><code id="build-sql"></code></div>
+          </div>
+        </div>
+
+        <div class="hsash" id="hsash"></div>
+
+        <section class="panel">
+          <div class="panel-tabs">
+            <button type="button" data-panel="result" class="active">结果</button>
+            <button type="button" data-panel="tables">数据表</button>
+            <button type="button" data-panel="problems">问题 <span class="badge" id="problem-count"></span></button>
+          </div>
+          <div class="panel-body" id="panel-result"></div>
+          <div class="panel-body" id="panel-tables" hidden></div>
+          <div class="panel-body" id="panel-problems" hidden></div>
+        </section>
+
+        <footer class="statusbar">
+          <div id="status-text">就绪</div>
+          <div class="status-right">
+            <span id="status-pos">Ln 1, Col 1</span>
+            <span id="status-mode">打字模式</span>
+            <span id="status-ac">Tab 补全: 开</span>
+            <span>SQLite</span>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div class="drawer" id="picker" hidden>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <strong>题库</strong>
+        <button class="ghost" id="close-picker" type="button">关闭</button>
+      </div>
+      <div class="filters">
+        <input class="search" id="search" type="search" placeholder="搜索题号、标题或关键字">
+        <select id="filter-category"></select>
+        <select id="filter-status">
+          <option value="all">全部进度</option>
+          <option value="todo">未完成</option>
+          <option value="done">已完成</option>
+        </select>
+        <select id="filter-level">
+          <option value="all">全部难度</option>
+          <option value="1">简单</option>
+          <option value="2">普通</option>
+          <option value="3">进阶</option>
+        </select>
+      </div>
+      <div class="q-list" id="q-list"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="help" hidden>
+    <div class="dialog">
+      <h2>SQL Lab 怎么用</h2>
+      <p>左边看题，右边作答。支持两种练习方式：</p>
+      <ul>
+        <li><strong>打字模式</strong>：像写代码一样输入 SQL，按 <code>Shift+Enter</code> 运行。</li>
+        <li><strong>拼装模式</strong>：多邻国式拖拽/点击词块，拼出完整语句后再运行。</li>
+      </ul>
+      <p>做完后按 <code>Alt+N</code> 进入下一题。点左上角题号可打开题库筛选。</p>
+      <h3>和 VIT2605 讲义的对应</h3>
+      <ul>
+        <li>查询、筛选、排序、汇总、分组、连接、子查询：5.3.1</li>
+        <li>INSERT、UPDATE、DELETE：5.3.2</li>
+        <li>建表与数据类型：4.1、4.2</li>
+        <li>主键、外键、约束：3.1、4.5</li>
+        <li>ALTER：5.2 · 视图：4.3 · 索引：4.4 · 事务：2.1</li>
+      </ul>
+      <button class="primary" id="close-help" type="button">关闭</button>
+    </div>
+  </div>
+
+  <script src="vendor/monaco/min/vs/loader.js"></script>
+  <script src="vendor/sqljs/sql-wasm.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/builder.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

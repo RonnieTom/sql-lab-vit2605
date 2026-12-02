@@ -1,0 +1,8 @@
+教学文档/
+_extract/
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+.vscode/
+.idea/
