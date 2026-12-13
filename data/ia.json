@@ -1,0 +1,351 @@
+{
+  "title": "数据库 IA 模考",
+  "course": "VIT2605 Database Concepts",
+  "rubric": {
+    "summary": "IA 占本科成绩 30 分，分甲、乙、丙三部。本站模考按同样结构自测，SQL 题尽量自动批改；选择题与论述要点请对照参考答案自评。",
+    "parts": [
+      {
+        "id": "a",
+        "name": "甲部 · 选择题",
+        "points": 30,
+        "desc": "大包围，涵盖第 3–5 章概念、约束、SQL 用语与常识。",
+        "tips": ["看清「唯一」与「主键」差别", "注意 NOT NULL、DEFAULT、CHECK", "DML 与 DDL 不要混"]
+      },
+      {
+        "id": "b",
+        "name": "乙部 · SQL 查询",
+        "points": 30,
+        "desc": "SELECT / WHERE / JOIN / GROUP / 子查询等，对应讲义第 5 章与 Lab 4。",
+        "tips": ["先写 FROM 再写 JOIN 条件", "聚合题记得 GROUP BY", "排序有无 ORDER BY 要和题意一致"]
+      },
+      {
+        "id": "c",
+        "name": "丙部 · 建立与维护资料",
+        "points": 40,
+        "desc": "CREATE TABLE、INSERT、ALTER、DELETE 等，对应第 4、5 章。",
+        "tips": ["主键、UNIQUE、NOT NULL、CHECK 要写全", "ALTER 改名/改型/删栏分句写", "INSERT 栏位与 VALUES 对应"]
+      }
+    ]
+  },
+  "reference": [
+    {
+      "id": "structure",
+      "title": "IA 结构与配分",
+      "body": "甲部 30 分（选择题）→ 乙部 30 分（SQL 查询）→ 丙部 40 分（建表与 DML/DDL）。\n\n考试常见问题：全形标点、漏 CONSTRAINT、ALTER 语法不完整、DELETE 忘写 WHERE。"
+    },
+    {
+      "id": "tour-ddl",
+      "title": "参考：Tour 资料表（讲义范例）",
+      "body": "建立旅游团资料表，含主键、唯一、非空、预设值、CHECK、BLOB 等：",
+      "code": "CREATE TABLE Tour(\n  Tour_ID       VARCHAR(15)  PRIMARY KEY,\n  Tour_Name     VARCHAR(50)  UNIQUE,\n  Start_date    DATE         NOT NULL,\n  NoOfDays      INTEGER,\n  Destination   VARCHAR(50)  DEFAULT 'Hong Kong',\n  ExtraFee      VARCHAR(1)   CHECK (ExtraFee IN ('Y', 'N')),\n  Leaflet_Image BLOB\n);"
+    },
+    {
+      "id": "tour-dml",
+      "title": "参考：ALTER / INSERT / UPDATE / DELETE",
+      "code": "ALTER TABLE Tour ADD COLUMN TourFee INTEGER;\n\nALTER TABLE Tour RENAME COLUMN Destination TO Destination;\n-- SQLite 改栏名：ALTER TABLE Tour RENAME COLUMN Original_place TO Destination;\n\nALTER TABLE Tour DROP COLUMN ExtraFee;\n\nINSERT INTO Tour (Tour_ID, Tour_Name, Start_Date, NoOfDays, Destination, TourFee)\nVALUES ('TI001', 'Go Japan', date('now'), 5, 'Japan', 5000);\n\nUPDATE Tour SET TourFee = 3800 WHERE Tour_ID = 'TI002';\n\nDELETE FROM Tour WHERE Tour_ID = 'TI001';"
+    },
+    {
+      "id": "hints",
+      "title": "备考提示（DB IA Hints）",
+      "body": "• 甲部：范围大，复习各章小测与讲义术语。\n• 乙部：多练 Lab 与第 5.3.1 查询。\n• 丙部：熟记 CREATE / INSERT / ALTER / DELETE 样板句。\n• 上机：英文符号、句末分号、关键字拼写。"
+    }
+  ],
+  "setups": {
+    "hr": "CREATE TABLE regions (region_id INTEGER PRIMARY KEY, region_name TEXT NOT NULL);\nCREATE TABLE countries (country_id TEXT PRIMARY KEY, country_name TEXT NOT NULL, region_id INTEGER NOT NULL);\nCREATE TABLE departments (department_id INTEGER PRIMARY KEY, department_name TEXT NOT NULL, manager_id INTEGER);\nCREATE TABLE jobs (job_id TEXT PRIMARY KEY, job_title TEXT NOT NULL, min_salary INTEGER, max_salary INTEGER);\nCREATE TABLE employees (employee_id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, hire_date TEXT, job_id TEXT, salary INTEGER, department_id INTEGER);",
+    "empty": "SELECT 1;"
+  },
+  "papers": [
+    {
+      "id": "mock-01",
+      "title": "模拟卷 A · 完整 IA",
+      "subtitle": "甲 30 + 乙 30 + 丙 40",
+      "durationMin": 90,
+      "parts": [
+        {
+          "id": "a",
+          "title": "甲部 · 选择题",
+          "points": 30,
+          "type": "mc",
+          "questions": [
+            {
+              "id": "a01",
+              "points": 2,
+              "prompt": "下列哪一项最能描述 PRIMARY KEY？",
+              "options": ["可重复，可为 NULL", "唯一识别每一行，且不可为 NULL", "只能用于数字栏", "等同 UNIQUE 约束"],
+              "answer": 1
+            },
+            {
+              "id": "a02",
+              "points": 2,
+              "prompt": "UNIQUE 约束与 PRIMARY KEY 的主要分别？",
+              "options": ["UNIQUE 栏必定不能 NULL", "一表可有多个 UNIQUE，但只能有一个 PRIMARY KEY", "UNIQUE 只能用于两栏", "没有分别"],
+              "answer": 1
+            },
+            {
+              "id": "a03",
+              "points": 2,
+              "prompt": "DELETE 语句若没有 WHERE 子句，会？",
+              "options": ["只删第一行", "删整个资料表所有列", "删整个资料表所有行", "语法错误"],
+              "answer": 2
+            },
+            {
+              "id": "a04",
+              "points": 2,
+              "prompt": "ALTER TABLE … ADD COLUMN 主要用于？",
+              "options": ["改资料表名", "新增一栏", "删主键", "建立视图"],
+              "answer": 1
+            },
+            {
+              "id": "a05",
+              "points": 2,
+              "prompt": "COUNT(*) 与 COUNT(某栏) 在含 NULL 时？",
+              "options": ["永远相同", "COUNT(某栏) 不计 NULL", "COUNT(*) 不计列", "皆不计 NULL"],
+              "answer": 1
+            },
+            {
+              "id": "a06",
+              "points": 2,
+              "prompt": "INNER JOIN 结果包含？",
+              "options": ["两表所有列组合", "两表键值能配对的列", "左表全部加右表配对", "右表全部"],
+              "answer": 1
+            },
+            {
+              "id": "a07",
+              "points": 2,
+              "prompt": "GROUP BY 通常与下列哪类函数一起用？",
+              "options": ["聚合函数如 COUNT、SUM", "LENGTH", "UPPER", "仅 ORDER BY"],
+              "answer": 0
+            },
+            {
+              "id": "a08",
+              "points": 2,
+              "prompt": "CHECK 约束的用途？",
+              "options": ["加快查询", "限制栏位取值范围", "自动递增", "建立索引"],
+              "answer": 1
+            },
+            {
+              "id": "a09",
+              "points": 2,
+              "prompt": "子查询写在 WHERE … IN (…) 中，内层查询常称？",
+              "options": ["外层查询", "相关子查询或非相关子查询", "仅 VIEW", "仅 TRIGGER"],
+              "answer": 1
+            },
+            {
+              "id": "a10",
+              "points": 2,
+              "prompt": "INSERT INTO T VALUES (…) 未写栏位清单时？",
+              "options": ["可省略任意栏", "值的数量与顺序须对应表定义全部栏", "只能插一行", "不能插 NULL"],
+              "answer": 1
+            },
+            {
+              "id": "a11",
+              "points": 2,
+              "prompt": "下列哪句是 DDL？",
+              "options": ["SELECT", "INSERT", "CREATE TABLE", "UPDATE"],
+              "answer": 2
+            },
+            {
+              "id": "a12",
+              "points": 2,
+              "prompt": "FOREIGN KEY 的目的？",
+              "options": ["加快排序", "参照另一表主键/候选键，维护参照完整性", "自动备份", "加密资料"],
+              "answer": 1
+            },
+            {
+              "id": "a13",
+              "points": 2,
+              "prompt": "HAVING 与 WHERE 的差别？",
+              "options": ["相同", "HAVING 筛选分组后的结果", "WHERE 只能用于 UPDATE", "HAVING 只能用于 DELETE"],
+              "answer": 1
+            },
+            {
+              "id": "a14",
+              "points": 2,
+              "prompt": "视 Views 主要用途？",
+              "options": ["存实体资料副本", "以查询定义虚拟表，简化或限制访问", "取代主键", "删除日志"],
+              "answer": 1
+            },
+            {
+              "id": "a15",
+              "points": 2,
+              "prompt": "UPDATE 漏写 WHERE 会导致？",
+              "options": ["只更新第一行", "更新该表所有符合语法能更新的行（整表）", "语法错误", "自动 ROLLBACK"],
+              "answer": 1
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "title": "乙部 · SQL 查询",
+          "points": 30,
+          "type": "sql",
+          "setup": "hr",
+          "questions": [
+            {
+              "id": "b01",
+              "points": 10,
+              "mode": "query",
+              "prompt": "列出 employees 的全部栏位（SELECT *）。",
+              "starter": "-- 查询全部员工\n",
+              "solution": "SELECT * FROM employees;",
+              "mustContain": ["SELECT", "FROM"]
+            },
+            {
+              "id": "b02",
+              "points": 10,
+              "mode": "query",
+              "prompt": "列出 salary 大于 8000 的员工 employee_id、last_name、salary，按 salary 降序。",
+              "starter": "",
+              "solution": "SELECT employee_id, last_name, salary FROM employees WHERE salary > 8000 ORDER BY salary DESC;",
+              "mustContain": ["WHERE", "ORDER BY"]
+            },
+            {
+              "id": "b03",
+              "points": 10,
+              "mode": "query",
+              "prompt": "统计每个 department_id 的员工人数，只显示人数至少 2 的部门，按人数降序。",
+              "starter": "",
+              "solution": "SELECT department_id, COUNT(*) AS cnt FROM employees GROUP BY department_id HAVING COUNT(*) >= 2 ORDER BY cnt DESC;",
+              "mustContain": ["GROUP BY", "HAVING"]
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "title": "丙部 · 建立与维护",
+          "points": 40,
+          "type": "sql",
+          "setup": "empty",
+          "questions": [
+            {
+              "id": "c01",
+              "points": 15,
+              "mode": "state",
+              "prompt": "建立资料表 Tour：\nTour_ID VARCHAR(15) PRIMARY KEY\nTour_Name VARCHAR(50) UNIQUE NOT NULL\nStart_date DATE NOT NULL\nNoOfDays INTEGER\nDestination VARCHAR(50) DEFAULT 'Hong Kong'",
+              "starter": "CREATE TABLE Tour (\n\n);\n",
+              "solution": "CREATE TABLE Tour (Tour_ID VARCHAR(15) PRIMARY KEY, Tour_Name VARCHAR(50) UNIQUE NOT NULL, Start_date DATE NOT NULL, NoOfDays INTEGER, Destination VARCHAR(50) DEFAULT 'Hong Kong');",
+              "mustContain": ["CREATE TABLE", "PRIMARY KEY"]
+            },
+            {
+              "id": "c02",
+              "points": 10,
+              "mode": "state",
+              "prompt": "在已存在上述 Tour 表的前提下，插入一笔：TI001, Go Japan, 今天日期, 5 日, Japan。（Tour_ID, Tour_Name, Start_date, NoOfDays, Destination）",
+              "starter": "",
+              "extra": "CREATE TABLE Tour (Tour_ID VARCHAR(15) PRIMARY KEY, Tour_Name VARCHAR(50) UNIQUE NOT NULL, Start_date DATE NOT NULL, NoOfDays INTEGER, Destination VARCHAR(50) DEFAULT 'Hong Kong');",
+              "solution": "INSERT INTO Tour (Tour_ID, Tour_Name, Start_date, NoOfDays, Destination) VALUES ('TI001', 'Go Japan', date('now'), 5, 'Japan');",
+              "mustContain": ["INSERT"]
+            },
+            {
+              "id": "c03",
+              "points": 8,
+              "mode": "state",
+              "prompt": "Tour 表已有 TI001、TI002。把 TI002 的 NoOfDays 改为 10。",
+              "starter": "",
+              "extra": "CREATE TABLE Tour (Tour_ID VARCHAR(15) PRIMARY KEY, Tour_Name VARCHAR(50) NOT NULL, Start_date DATE NOT NULL, NoOfDays INTEGER, Destination VARCHAR(50));\nINSERT INTO Tour VALUES ('TI001','Go Japan',date('now'),5,'Japan');\nINSERT INTO Tour VALUES ('TI002','Go Taiwan',date('now'),7,'Taiwan');",
+              "solution": "UPDATE Tour SET NoOfDays = 10 WHERE Tour_ID = 'TI002';",
+              "mustContain": ["UPDATE", "WHERE"]
+            },
+            {
+              "id": "c04",
+              "points": 7,
+              "mode": "state",
+              "prompt": "删除 Tour_ID 为 TI001 的团。",
+              "starter": "",
+              "extra": "CREATE TABLE Tour (Tour_ID VARCHAR(15) PRIMARY KEY, Tour_Name VARCHAR(50) NOT NULL);\nINSERT INTO Tour VALUES ('TI001','A');\nINSERT INTO Tour VALUES ('TI002','B');",
+              "solution": "DELETE FROM Tour WHERE Tour_ID = 'TI001';",
+              "mustContain": ["DELETE", "WHERE"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mock-02",
+      "title": "模拟卷 B · 快速自测",
+      "subtitle": "精简版 · 约 30 分钟",
+      "durationMin": 30,
+      "parts": [
+        {
+          "id": "a",
+          "title": "甲部 · 选择题",
+          "points": 10,
+          "type": "mc",
+          "questions": [
+            {
+              "id": "b-a01",
+              "points": 2,
+              "prompt": "DML 包括？",
+              "options": ["CREATE、ALTER", "SELECT、INSERT、UPDATE、DELETE", "INDEX、VIEW", "GRANT"],
+              "answer": 1
+            },
+            {
+              "id": "b-a02",
+              "points": 2,
+              "prompt": "NOT NULL 表示？",
+              "options": ["栏位可不填", "栏位必须有值", "栏位唯一", "栏位为主键"],
+              "answer": 1
+            },
+            {
+              "id": "b-a03",
+              "points": 2,
+              "prompt": "ORDER BY 默认排序？",
+              "options": ["降序 DESC", "升序 ASC", "随机", "按主键"],
+              "answer": 1
+            },
+            {
+              "id": "b-a04",
+              "points": 2,
+              "prompt": "DISTINCT 的作用？",
+              "options": ["删除重复行", "去除结果中的重复值", "排序", "分组"],
+              "answer": 1
+            },
+            {
+              "id": "b-a05",
+              "points": 2,
+              "prompt": "DROP TABLE 会？",
+              "options": ["只删资料保留结构", "删除表结构与数据", "只删索引", "改名"],
+              "answer": 1
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "title": "乙部 · SQL 查询",
+          "points": 10,
+          "type": "sql",
+          "setup": "hr",
+          "questions": [
+            {
+              "id": "b-b01",
+              "points": 10,
+              "mode": "query",
+              "prompt": "列出所有部门的 department_id 与 department_name。",
+              "starter": "",
+              "solution": "SELECT department_id, department_name FROM departments;",
+              "mustContain": ["SELECT", "FROM"]
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "title": "丙部 · 建立与维护",
+          "points": 10,
+          "type": "sql",
+          "setup": "empty",
+          "questions": [
+            {
+              "id": "b-c01",
+              "points": 10,
+              "mode": "state",
+              "prompt": "建立表 Item(id INTEGER PRIMARY KEY, name TEXT NOT NULL)。",
+              "starter": "",
+              "solution": "CREATE TABLE Item (id INTEGER PRIMARY KEY, name TEXT NOT NULL);",
+              "mustContain": ["CREATE TABLE"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

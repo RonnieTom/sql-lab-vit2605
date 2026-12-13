@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>IA 模考 · SQL Lab</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <link rel="stylesheet" href="css/app.css?v=ia1">
+  <link rel="stylesheet" href="css/ia.css?v=ia1">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("sqllab-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="boot">
+    <div class="boot-card">
+      <h1>IA 模考</h1>
+      <p id="boot-text">正在加载模拟卷…</p>
+    </div>
+  </div>
+
+  <div id="ia-app" class="ia-shell" hidden>
+    <header class="ia-top">
+      <a class="brand-link" href="index.html">← SQL Lab</a>
+      <span class="ia-tag" id="ia-course">VIT2605</span>
+      <div class="ia-top-actions">
+        <button class="ghost theme-toggle" id="theme-toggle" type="button" title="切换黑白主题" aria-label="切换黑白主题">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path><path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path><path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span class="theme-label">白昼</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="ia-nav" role="tablist" aria-label="IA 专区" id="ia-hub-nav">
+      <button type="button" class="ia-tab active" data-ia-tab="papers">模拟卷</button>
+      <button type="button" class="ia-tab" data-ia-tab="reference">参考 IA</button>
+      <button type="button" class="ia-tab" data-ia-tab="rubric">评分标准</button>
+    </nav>
+
+    <main class="ia-main" id="ia-hub">
+      <section class="ia-panel" id="panel-papers"></section>
+      <section class="ia-panel" id="panel-reference" hidden></section>
+      <section class="ia-panel" id="panel-rubric" hidden></section>
+    </main>
+
+    <div class="ia-exam" id="ia-exam" hidden>
+      <div class="ia-exam-head" id="ia-exam-head"></div>
+      <div class="ia-exam-body">
+        <aside class="ia-part-nav" id="ia-part-nav"></aside>
+        <div class="ia-work">
+          <div id="ia-prompt" class="ia-prompt"></div>
+          <div class="ia-answer" id="ia-answer"></div>
+        </div>
+      </div>
+      <footer class="ia-foot" id="ia-foot"></footer>
+    </div>
+
+    <main class="ia-main ia-report" id="ia-report" hidden></main>
+  </div>
+
+  <script src="vendor/monaco/min/vs/loader.js"></script>
+  <script src="vendor/sqljs/sql-wasm.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ia.js?v=ia1"></script>
+</body>
+</html>

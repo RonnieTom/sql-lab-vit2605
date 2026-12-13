@@ -371,6 +371,15 @@ html[data-theme="dark"] .theme-icon-sun { display: block; }
 html[data-theme="light"] .theme-icon-moon { display: block; }
 .theme-toggle:hover .theme-icon { transform: rotate(18deg); }
 .theme-label { white-space: nowrap; }
+a.ghost.ia-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-h);
+  min-width: 72px;
+  padding: 0 12px;
+  text-decoration: none;
+}
 
 .ghost, .primary {
   height: var(--control-h);
